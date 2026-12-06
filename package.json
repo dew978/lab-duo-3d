@@ -1,0 +1,8 @@
+{
+  "name": "lab-duo-3d",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "dev:lan": "node tools/serve.js --lan"
+  }
+}

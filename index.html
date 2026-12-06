@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>반반 연구소</title>
+<link rel="preload" href="vendor/fonts/Jua-korean.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="pad"><div id="joyBase"><div id="joyKnob"></div></div></div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div class="chip" id="roomName"></div>
+    <div class="chip goal" id="goal" role="status"><span></span><em></em><i></i></div>
+    <div id="topRight">
+      <div class="chip me" id="me"></div>
+      <button id="btnSwap" class="hudBtn">바꾸기 <kbd>Q</kbd></button>
+      <button id="btnMenu" class="hudBtn">메뉴</button>
+    </div>
+  </div>
+  <div id="who"></div>
+  <button id="moa" aria-label="모아의 안내 다시 보기">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#22303c"/><circle cx="24" cy="26" r="9" fill="#2fd6c3"/><circle cx="27" cy="23" r="3" fill="#f1f4f6"/><path d="M24 9V4" stroke="#22303c" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="3" fill="#ffd34d"/></svg>
+  </button>
+  <div id="say" role="status"><span></span></div>
+  <div id="prompt" hidden></div>
+  <div id="touchBtns">
+    <button id="btnAct">들기</button>
+    <button id="btnJump">점프</button>
+  </div>
+</div>
+
+<main id="start" class="screen">
+  <img class="art" src="assets/title.jpg" alt="유리벽을 사이에 두고 반쪽 원을 맞대는 발명가와 로봇">
+  <section class="rail">
+    <h1>
+      <svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><path d="M44 8a40 40 0 0 0 0 80z" fill="#ffd34d"/><path d="M52 8a40 40 0 0 1 0 80z" fill="#2fd6c3"/></svg>
+      <span>반반<br>연구소</span>
+    </h1>
+
+    <div id="home">
+      <button id="btnStudy" class="second pick" aria-haspopup="dialog"></button>
+      <div id="roomList" role="group" aria-label="시작할 방"></div>
+      <button id="btnShuffle" class="toggle" type="button">다시 섞기</button>
+      <button id="btnHost" class="primary">방 만들기</button>
+      <div class="joinRow">
+        <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="영어 5글자" aria-label="방 코드 영어 5글자">
+        <button id="btnJoin" class="second">코드로 참가</button>
+      </div>
+      <button id="btnStart" class="ghost">혼자 둘러보기</button>
+    </div>
+
+    <div id="lobby" hidden>
+      <p class="label">방 코드</p>
+      <p id="lobbyCode"></p>
+      <p id="lobbyMsg" role="status"></p>
+      <button id="btnGo" class="primary" disabled>둘이 시작하기</button>
+      <button id="btnCopy" class="second">초대 링크 복사</button>
+      <button id="btnLeave" class="ghost">나가기</button>
+    </div>
+
+    <p class="note" id="loadMsg" role="status">불러오는 중…</p>
+    <footer>
+      <span class="footBtns"><button id="btnSound" class="toggle" aria-pressed="true">소리 켜짐</button><button id="btnFull" class="toggle" aria-pressed="false">전체화면</button></span>
+      <span class="credit">삼대710 제작</span>
+    </footer>
+  </section>
+</main>
+
+<div id="menu" class="overlay" hidden>
+  <div class="card" role="dialog" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">잠깐 멈춤</h2>
+    <dl class="keys">
+      <dt>이동</dt><dd class="k">WASD · 방향키</dd><dd class="t">화면 왼쪽을 끌기</dd>
+      <dt>둘러보기</dt><dd class="k">마우스</dd><dd class="t">화면 오른쪽을 끌기</dd>
+      <dt>점프</dt><dd class="k">Space</dd><dd class="t">점프 단추</dd>
+      <dt>들기 · 놓기</dt><dd class="k">E</dd><dd class="t">들기 단추</dd>
+    </dl>
+    <div class="toggles">
+      <button id="btnCalm" class="toggle" aria-pressed="true">움직임 효과 켜짐</button>
+      <button id="btnSound2" class="toggle" aria-pressed="true">소리 켜짐</button>
+      <button id="btnFull2" class="toggle" aria-pressed="false">전체화면</button>
+    </div>
+    <button id="btnResume" class="primary">계속하기</button>
+    <button id="btnQuit" class="ghost">처음 화면으로</button>
+  </div>
+</div>
+
+<div id="study" class="overlay" hidden>
+  <div class="card" role="dialog" aria-labelledby="studyTitle">
+    <h2 id="studyTitle">어디까지 배웠나요?</h2>
+    <div id="studyKeys" class="toggles" role="group" aria-label="학년과 학기"></div>
+    <p class="label">문제를 낼 단원</p>
+    <div id="studyUnits" class="toggles" role="group" aria-label="단원"></div>
+    <p class="note" id="studyNote"></p>
+    <button id="btnStudyOk" class="primary">이대로 하기</button>
+  </div>
+</div>
+
+<div id="clear" class="overlay" hidden>
+  <div class="card center">
+    <svg class="mark" viewBox="0 0 96 96" aria-hidden="true">
+      <path class="halfDisc" d="M46 8a40 40 0 0 0 0 80z" fill="#ffd34d"/><path class="halfDisc" d="M50 8a40 40 0 0 1 0 80z" fill="#2fd6c3"/>
+      <path class="tick" d="M30 49l13 13 24-27" fill="none" stroke="#14202b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>통과!</h2>
+    <p class="lead" id="clearRoom"></p>
+    <p class="lead" id="clearMsg"></p>
+    <p class="note" id="clearWait" hidden>방장이 다음 방을 고르고 있어요.</p>
+    <button id="btnNext" class="primary">다음 방으로</button>
+    <button id="btnAgain" class="ghost">이 방 다시 하기</button>
+  </div>
+</div>
+
+<div id="wipe" hidden aria-hidden="true">
+  <div class="half l"><b class="wipeNo"></b></div>
+  <div class="half r"><span class="wipeName"></span></div>
+  <i class="seam"></i>
+</div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/curriculum.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
